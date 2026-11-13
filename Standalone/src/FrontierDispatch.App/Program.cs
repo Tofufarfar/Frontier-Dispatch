@@ -2,23 +2,7 @@ using System;
 using System.Diagnostics;
 using FrontierDispatch.Core;
 
-if (args.Length > 0 && args[0] == "--baseline")
-{
-    RunBaseline();
-    return;
-}
-
-// Small sanity-check application.
-// This is separate from the larger performance workload below.
-WorldData world = SampleWorldFactory.CreateSmall();
-var queries = new WorldQueries(world);
-
-Console.WriteLine("Frontier Dispatch - assignment starter");
-Console.WriteLine($"Small demo locations: {world.Locations.Count}");
-Console.WriteLine($"Find 734: {queries.FindLocationById(734)?.Name ?? "missing"}");
-Console.WriteLine();
-Console.WriteLine("Run with --baseline to record the supplied baseline workload.");
-
+RunBaseline();
 static void RunBaseline()
 {
     // Build the dataset before timing the repeated runtime queries.
