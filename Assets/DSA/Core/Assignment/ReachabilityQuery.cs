@@ -38,8 +38,43 @@ namespace FrontierDispatch.Core
         /// </summary>
         public IReadOnlyDictionary<int, int> FindReachable(int startLocationId, int maxTravelCost)
         {
-            // TODO: adapt shortest-path reasoning to the travel-cost budget.
-            throw new NotImplementedException();
+            
+            WorldData graph = _world;
+            if (graph == null)
+            {
+                throw new ArgumentNullException(nameof(graph));
+            }
+
+            Dictionary<int, int> bestCost = new();
+            MinPriorityQueue<int> frontier = new();
+
+            bestCost[startLocationId] = 0;
+            frontier.Enqueue(startLocationId, 0);
+            
+            while (frontier.Count > 0)
+            {
+                MinPriorityQueue<int>.Entry currentNode = frontier.PeekEntry();
+                frontier.Dequeue();
+
+                if (currentNode.Priority > bestCost[currentNode.Item])
+                {
+                    continue;
+                }
+                
+                foreach (Connection edge in graph.TryGetConnection(currentNode.Item))
+                {
+                    int currentCost = bestCost[edge.FromLocationId] + edge.TravelCost;
+                    if (currentCost <= maxTravelCost && (!bestCost.ContainsKey(edge.ToLocationId) || bestCost[edge.ToLocationId] > currentCost)) 
+                    {
+                        bestCost[edge.ToLocationId] = currentCost;
+                        frontier.Enqueue(edge.ToLocationId,currentCost);
+                    }
+                    
+                }
+                
+            }
+
+            return bestCost;
         }
     }
 }
