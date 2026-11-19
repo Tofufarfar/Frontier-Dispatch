@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using FrontierDispatch.Core;
 
@@ -16,7 +17,7 @@ namespace FrontierDispatch.Tests
         // These tests document later assignment contracts without making the
         // untouched baseline red. Remove Ignore when you reach the named phase.
 
-        [Test, Ignore("Phase 3: enable when implementing the binary min-heap priority queue.")]
+        [Test]
         public void PriorityQueue_EnqueueAndDequeue_ReturnsLowestPriorityFirst()
         {
             var queue = new MinPriorityQueue<string>();
@@ -26,7 +27,7 @@ namespace FrontierDispatch.Tests
             Assert.That(queue.Dequeue(), Is.EqualTo("cheap"));
         }
 
-        [Test, Ignore("Phase 4: enable when implementing Dijkstra route finding.")]
+        [Test]
         public void Dijkstra_StartEqualsGoal_ReturnsZeroCostRoute()
         {
             var finder = new DijkstraRouteFinder(WorldDatasetFactory.CreateSmall());
@@ -36,7 +37,26 @@ namespace FrontierDispatch.Tests
             Assert.That(result.LocationIds, Is.EqualTo(new[] { 0 }));
         }
 
-        [Test, Ignore("Phase 5: enable when implementing bounded reachability.")]
+        [Test]
+        public void Dijkstra_GoalDoesNotExist_ReturnsFalse()
+        {
+            var finder = new DijkstraRouteFinder(WorldDatasetFactory.CreateSmall());
+            RouteResult result = finder.FindRoute(0, 9999);
+            Assert.That(result.Found, Is.False);
+            Assert.That(result.TotalCost, Is.EqualTo(0));
+        }
+        
+        [Test]
+        public void Dijkstra_ReachesGoalAtLastNodeWithOptimalTraversal_ReturnsTrue()
+        {
+            var finder = new DijkstraRouteFinder(SampleWorldFactory.CreateSmall());
+            RouteResult result = finder.FindRoute(101, 734);
+            Assert.That(result.Found, Is.True);
+            Assert.That(result.TotalCost, Is.EqualTo(14));
+            Assert.That(result.LocationIds, Is.EqualTo(new[] { 101,310,512,734 }));
+        }
+
+        [Test]
         public void Reachability_ZeroBudget_IncludesStartAtZeroCost()
         {
             var query = new ReachabilityQuery(WorldDatasetFactory.CreateSmall());
@@ -44,5 +64,37 @@ namespace FrontierDispatch.Tests
             Assert.That(result.ContainsKey(0), Is.True);
             Assert.That(result[0], Is.EqualTo(0));
         }
+
+        [Test]
+        public void Reachability_MaxTravelCost_LessThanOrEqualToTravelCost()
+        {
+            var query = new ReachabilityQuery(SampleWorldFactory.CreateSmall());
+            var result = query.FindReachable(101, 9);
+
+            Assert.That(result.ContainsKey(901), Is.True);
+            Assert.That(result, Is.Not.Empty);
+        }
+        
+        [Test]
+        public void Reachability_HasCorrectAmountOfElementsInList_Equals()
+        {
+            var query = new ReachabilityQuery(SampleWorldFactory.CreateSmall());
+            var result = query.FindReachable(901, 8);
+
+            Assert.That(result.ContainsKey(901), Is.True);
+            Assert.That(result.Count.Equals(4));
+        }
+        
+        [Test]
+        public void Reachability_MaxTravelCost_LessThanTravelCost()
+        {
+            var query = new ReachabilityQuery(SampleWorldFactory.CreateSmall());
+            var result = query.FindReachable(101, 8);
+
+            Assert.That(result.ContainsKey(901), Is.False);
+            Assert.That(result, Is.Not.Empty);
+        }
+        
+        
     }
 }
