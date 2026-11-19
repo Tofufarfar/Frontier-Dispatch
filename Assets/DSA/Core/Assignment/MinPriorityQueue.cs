@@ -3,20 +3,10 @@ using System.Collections.Generic;
 
 namespace FrontierDispatch.Core
 {
-    // Assignment Phase 3. Implement as a binary min-heap.
-
-    /// <summary>
-    /// A minimum-priority queue implemented as a binary min-heap.
-    ///
-    /// Items with lower integer priority values should be returned before
-    /// items with higher priority values.
-    ///
-    /// This class is intentionally incomplete in the assignment starter.
-    /// </summary>
+    
     public sealed class MinPriorityQueue<T>
     {
-        // The list stores the physical representation of the binary heap.
-        // Your implementation is responsible for preserving the min-heap invariant.
+        
         private readonly List<Entry> _heap = new List<Entry>();
 
         /// <summary>
@@ -33,9 +23,6 @@ namespace FrontierDispatch.Core
             // TODO:
             _heap.Add(new Entry(item,priority));
             SiftUp(_heap.Count-1);
-            // 1. Append the new entry at the end.
-            // 2. Restore the heap invariant upward.
-            //throw new NotImplementedException();
         }
 
         /// <summary>
@@ -62,26 +49,22 @@ namespace FrontierDispatch.Core
         /// </exception>
         public T Dequeue()
         {
-            // TODO:
             if (_heap.Count == 0)
             {
                 throw new InvalidOperationException("The dispatch queue is empty.");
             }
-            // 1. Reject an empty queue.
+
             T root = _heap[0].Item;
             if (_heap.Count == 1)
             {
                 _heap.RemoveAt(0);
                 return root;
             }
-            // 2. Remember the root: that is the minimum.
+
             _heap[0] = _heap[_heap.Count - 1];
             _heap.RemoveAt(_heap.Count - 1);
             SiftDown(0);
             
-            // 3. Move the final heap entry to the root and remove the final slot.
-            // 4. If anything remains, restore the invariant downward.
-            // 5. Return the old root.
             Console.WriteLine(_heap);
             return root;
         }
@@ -100,12 +83,10 @@ namespace FrontierDispatch.Core
                     break;
                 }
             }
-            // TODO: compare the entry with its parent and swap while needed.
         }
         
         private void SiftDown(int index)
         {
-            // TODO:
             while (true)
             {
                 if (LeftChildIndex(index) >= _heap.Count)
@@ -131,9 +112,6 @@ namespace FrontierDispatch.Core
                     break;
                 }
             }
-            // Compare the current entry with its children.
-            // If a child should come first, swap with the smaller-priority child.
-            //throw new NotImplementedException();
         }
 
         private static int ParentIndex(int index)
@@ -157,11 +135,21 @@ namespace FrontierDispatch.Core
             _heap[a] = _heap[b];
             _heap[b] = temp;
         }
+        
+        public Entry PeekEntry()
+        {
+            if (_heap.Count == 0)
+            {
+                throw new InvalidOperationException("The dispatch queue is empty.");
+            }
+            
+            return _heap[0];
+        }
 
         /// <summary>
         /// Stores one item together with the priority used by the heap.
         /// </summary>
-        private readonly struct Entry
+        public readonly struct Entry 
         {
             public Entry(T item, int priority)
             {
