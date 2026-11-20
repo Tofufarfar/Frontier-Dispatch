@@ -35,7 +35,7 @@ Time complexity changes from an average of O(n) to O(1).</blockquote>
 Upon reaching the goal, we then iterate through all elements in the frontier to make sure we get the best possible path. We then rebuild the path using the cameFrom Dictionary starting at the goal postion and working
 our way back, then use the Reverse() method before returning so it actually starts at the starting position instead of the goal.
 <br></br>
-For the travel-budget query, for each step we check if the travel budget is less than the currently item's cost before proceeding. As soon as this is false we return bestCost.
+For the travel-budget query, for each step we check if the travel budget is less than the current item's cost before proceeding. As soon as this is false we return bestCost.
 </blockquote>
 
 ## 4. Complexity
@@ -88,7 +88,7 @@ All measurements use the supplied RunBaseline() workload on the medium world: 50
 ## 7. Development reflection
 
 ### Describe one bug, wrong assumption, failed approach, or surprising result and how you investigated it.
-<blockquote>I got really confused when I re-building the path in Dijkstra's:
+<blockquote>I got really confused when was I re-building the path in Dijkstra's:
 
                 {
                     current = cameFrom[current];
