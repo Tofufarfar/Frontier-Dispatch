@@ -20,22 +20,12 @@ namespace FrontierDispatch.Core
     public sealed class ReachabilityQuery
     {
         private readonly WorldData _world;
-
-        /// <summary>
-        /// Creates a reachability query operating on the supplied world.
-        /// </summary>
+        
         public ReachabilityQuery(WorldData world)
         {
             _world = world ?? throw new ArgumentNullException(nameof(world));
         }
-
-        /// <summary>
-        /// Returns reachable location IDs mapped to their cheapest known
-        /// travel cost from the starting location.
-        ///
-        /// Only locations whose cheapest cost is within maxTravelCost should
-        /// be included. The starting location has cost 0.
-        /// </summary>
+        
         public IReadOnlyDictionary<int, int> FindReachable(int startLocationId, int maxTravelCost)
         {
             

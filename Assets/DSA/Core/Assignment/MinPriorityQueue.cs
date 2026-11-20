@@ -8,29 +8,16 @@ namespace FrontierDispatch.Core
     {
         
         private readonly List<Entry> _heap = new List<Entry>();
-
-        /// <summary>
-        /// Number of items currently stored in the queue.
-        /// </summary>
+        
         public int Count => _heap.Count;
-
-        /// <summary>
-        /// Adds an item with the supplied priority.
-        /// Lower priority values are removed before higher priority values.
-        /// </summary>
+        
         public void Enqueue(T item, int priority)
         {
             // TODO:
             _heap.Add(new Entry(item,priority));
             SiftUp(_heap.Count-1);
         }
-
-        /// <summary>
-        /// Returns the minimum-priority item without removing it.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when the queue is empty.
-        /// </exception>
+        
         public T Peek()
         {
             if (_heap.Count == 0)
@@ -40,13 +27,7 @@ namespace FrontierDispatch.Core
             
             return _heap[0].Item;
         }
-
-        /// <summary>
-        /// Removes and returns the minimum-priority item.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when the queue is empty.
-        /// </exception>
+        
         public T Dequeue()
         {
             if (_heap.Count == 0)
@@ -145,10 +126,7 @@ namespace FrontierDispatch.Core
             
             return _heap[0];
         }
-
-        /// <summary>
-        /// Stores one item together with the priority used by the heap.
-        /// </summary>
+        
         public readonly struct Entry 
         {
             public Entry(T item, int priority)

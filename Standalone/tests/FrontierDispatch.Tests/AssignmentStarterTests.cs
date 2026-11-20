@@ -76,7 +76,7 @@ namespace FrontierDispatch.Tests
         }
         
         [Test]
-        public void Reachability_HasCorrectAmountOfElementsInList_Equals()
+        public void Reachability_HasCorrectAmountOfElementsInList_ReturnsTrue()
         {
             var query = new ReachabilityQuery(SampleWorldFactory.CreateSmall());
             var result = query.FindReachable(901, 8);
