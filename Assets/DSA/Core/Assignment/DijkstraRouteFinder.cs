@@ -5,22 +5,26 @@ namespace FrontierDispatch.Core
 {
     public sealed class DijkstraRouteFinder
     {
-        private readonly WorldData _world;
+        private readonly WorldQueries _worldQuery;
         
-        public DijkstraRouteFinder(WorldData world)
+        public DijkstraRouteFinder(WorldData? world)
         {
-            _world = world ?? throw new ArgumentNullException(nameof(world));
+            if (world == null)
+            { 
+                throw new ArgumentNullException(nameof(world));
+            }
+            _worldQuery = new WorldQueries(world);
         }
         
         public RouteResult FindRoute(int startLocationId, int goalLocationId)
         {
-            WorldData graph = _world;
-            if (graph == null)
+            
+            if (_worldQuery == null)
             {
-                throw new ArgumentNullException(nameof(graph));
+                throw new ArgumentNullException(nameof(_worldQuery));
             }
 
-            if (graph.TryGetConnection(startLocationId) == null || graph.TryGetConnection(goalLocationId) == null)
+            if (_worldQuery.FindLocationById(startLocationId) == null || _worldQuery.FindLocationById(goalLocationId) == null)
             {
                 return RouteResult.NotFound(0);
             }
@@ -55,8 +59,10 @@ namespace FrontierDispatch.Core
                 {
                     return RouteResult.Success(GetPath(), bestCost.GetValueOrDefault(goalLocationId), expandedNodes);
                 }
-                foreach (Connection edge in graph.TryGetConnection(currentNode.Item))
+                
+                foreach (Connection edge in _worldQuery.FindOutgoingConnections(currentNode.Item))
                 {
+                    
                     int currentCost = bestCost[edge.FromLocationId] + edge.TravelCost;
                     if (!bestCost.ContainsKey(edge.ToLocationId) || bestCost[edge.ToLocationId] > currentCost)
                     {
@@ -68,7 +74,9 @@ namespace FrontierDispatch.Core
                 }
                 
             }
-
+            
+            return RouteResult.NotFound(expandedNodes);
+            
             IReadOnlyList<int> GetPath()
             {
                 List<int> path = new();
@@ -87,7 +95,6 @@ namespace FrontierDispatch.Core
                 return path;
             }
             
-            return RouteResult.NotFound(expandedNodes);
         }
     }
 }

@@ -19,49 +19,48 @@ namespace FrontierDispatch.Core
     /// </summary>
     public sealed class ReachabilityQuery
     {
-        private readonly WorldData _world;
-        
+        private readonly WorldQueries _worldQuery;
+
         public ReachabilityQuery(WorldData world)
         {
-            _world = world ?? throw new ArgumentNullException(nameof(world));
+            if (world == null)
+                throw new ArgumentNullException(nameof(world));
+            _worldQuery = new WorldQueries(world);
         }
-        
+
         public IReadOnlyDictionary<int, int> FindReachable(int startLocationId, int maxTravelCost)
         {
-            
-            WorldData graph = _world;
-            if (graph == null)
+            Dictionary<int, int> bestCost = new();
+
+            if (maxTravelCost < 0 || _worldQuery.FindLocationById(startLocationId) == null)
             {
-                throw new ArgumentNullException(nameof(graph));
+                return bestCost;
             }
 
-            Dictionary<int, int> bestCost = new();
             MinPriorityQueue<int> frontier = new();
 
             bestCost[startLocationId] = 0;
             frontier.Enqueue(startLocationId, 0);
-            
+
             while (frontier.Count > 0)
             {
                 MinPriorityQueue<int>.Entry currentNode = frontier.PeekEntry();
                 frontier.Dequeue();
 
                 if (currentNode.Priority > bestCost[currentNode.Item])
-                {
                     continue;
-                }
-                
-                foreach (Connection edge in graph.TryGetConnection(currentNode.Item))
+
+                foreach (Connection edge in _worldQuery.FindOutgoingConnections(currentNode.Item))
                 {
-                    int currentCost = bestCost[edge.FromLocationId] + edge.TravelCost;
-                    if (currentCost <= maxTravelCost && (!bestCost.ContainsKey(edge.ToLocationId) || bestCost[edge.ToLocationId] > currentCost)) 
+                    int newCost = bestCost[currentNode.Item] + edge.TravelCost;
+
+                    if (newCost <= maxTravelCost &&
+                        (!bestCost.TryGetValue(edge.ToLocationId, out int known) || newCost < known))
                     {
-                        bestCost[edge.ToLocationId] = currentCost;
-                        frontier.Enqueue(edge.ToLocationId,currentCost);
+                        bestCost[edge.ToLocationId] = newCost;
+                        frontier.Enqueue(edge.ToLocationId, newCost);
                     }
-                    
                 }
-                
             }
 
             return bestCost;

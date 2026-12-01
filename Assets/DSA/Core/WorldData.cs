@@ -31,11 +31,11 @@ namespace FrontierDispatch.Core
 
         public IReadOnlyList<Connection> TryGetConnection(int fromLocationId)
         {
-            if (_connectionsDictionary.ContainsKey(fromLocationId))
+            if (_connectionsDictionary.TryGetValue(fromLocationId, out List<Connection> list))
             {
-                return _connectionsDictionary[fromLocationId];
+                return list;
             }
-            return default!;
+            return new List<Connection>();
         }
 
         
